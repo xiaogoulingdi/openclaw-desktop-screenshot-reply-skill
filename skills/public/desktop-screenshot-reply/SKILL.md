@@ -1,9 +1,25 @@
 ---
 name: desktop-screenshot-reply
-description: Take a desktop screenshot on an OpenClaw host and send the resulting image back into chat. Use when the user asks for a desktop screenshot, current screen capture, or wants the screenshot sent back in the conversation. Intended for OpenClaw setups where a local screenshot helper returns a file path and media is returned by replying with a standalone MEDIA:/absolute/path line.
+description: Capture the current desktop and send the screenshot back into chat in OpenClaw. Use when the user asks for a desktop screenshot, current screen capture, or wants the screen image returned in the conversation. Works with a local screenshot helper command that returns a file path, then emits a standalone MEDIA:/absolute/path line for OpenClaw media delivery.
+metadata:
+  {
+    "openclaw":
+      {
+        "emoji": "🖼️",
+        "requires": { "env": ["OPENCLAW_SCREENSHOT_CMD"] },
+        "install":
+          [
+            {
+              "id": "manual-env",
+              "kind": "manual",
+              "label": "Set OPENCLAW_SCREENSHOT_CMD to a local screenshot helper that prints an absolute image path",
+            },
+          ],
+      },
+  }
 ---
 
-# Desktop Screenshot Reply
+# desktop-screenshot-reply
 
 Use this skill to capture the current desktop and return the image to the user in chat.
 
@@ -14,25 +30,40 @@ Use this skill to capture the current desktop and return the image to the user i
 3. Reply briefly to the user.
 4. Put the emitted `MEDIA:` line in the reply on its own line exactly as returned.
 
-## Bundled script
+## Expected script contract
 
-The script calls a local screenshot helper, validates the returned file path, and prints:
+The screenshot helper must:
+
+- be executable on the local host
+- capture the current desktop when called with no required interactive input
+- print the absolute output file path to stdout
+- exit non-zero on failure
+
+The bundled script validates the returned path and then prints:
 
 ```text
 MEDIA:/absolute/path/to/file.png
 ```
 
-## Local assumptions
+## Configuration
 
-This skill assumes all of the following are true on the target OpenClaw host:
+Preferred configuration:
 
-- `/home/why/.openclaw/workspace/bin/desktop-screenshot` exists and is executable
-- that helper prints the screenshot file path to stdout
-- OpenClaw sends media when the assistant reply contains a standalone `MEDIA:/...` line
+```bash
+export OPENCLAW_SCREENSHOT_CMD=/absolute/path/to/your/screenshot-helper
+```
+
+Fallback default if the environment variable is not set:
+
+```text
+/home/why/.openclaw/workspace/bin/desktop-screenshot
+```
+
+Treat that fallback as a convenience for the original author environment, not as a portable default.
 
 ## Rules
 
 - Do not alter the `MEDIA:` line.
-- Do not wrap the `MEDIA:` line in markdown.
+- Do not wrap the `MEDIA:` line in markdown or code fences.
 - Keep the surrounding reply short.
-- If the script fails, report failure plainly.
+- If the script fails, report failure plainly instead of inventing a path.
