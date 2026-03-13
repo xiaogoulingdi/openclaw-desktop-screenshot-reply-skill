@@ -1,5 +1,8 @@
 # OpenClaw Desktop Screenshot Reply Skill
 
+- English: [README.md](./README.md)
+- 中文： [README.zh-CN.md](./README.zh-CN.md)
+
 An OpenClaw skill that captures the current desktop and sends the screenshot back to chat.
 
 ## Included skill
